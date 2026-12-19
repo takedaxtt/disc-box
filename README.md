@@ -3,6 +3,17 @@
 **Xbox 360 Discord Rich Presence for Android.**
 
 Disc Box connects to an Xbox 360 over a local network, detects the currently running game and automatically displays it as Discord Rich Presence, including game artwork.
+## Screenshots
+
+### Main Interface
+
+![DISC BOX Home](disc-box-home.webp)
+
+### Discord Rich Presence
+
+![Discord Rich Presence](discord-presence.webp)
+
+---
 
 ## Features
 
