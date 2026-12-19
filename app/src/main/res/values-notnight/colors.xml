@@ -1,0 +1,15 @@
+<resources>
+    <color name="background">#F4F7F5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_secondary">#E8EFEB</color>
+    <color name="xbox_green">#107C10</color>
+    <color name="xbox_green_light">#15803D</color>
+    <color name="text_primary">#17211B</color>
+    <color name="text_secondary">#64736A</color>
+    <color name="divider">#D5E0D9</color>
+    <color name="nav_item_tint">#64736A</color>
+    <color name="input_background">#FFFFFF</color>
+    <color name="cover_background">#F4F7F5</color>
+    <color name="timer_background">#E8EFEB</color>
+    <color name="neon_border">#6659C978</color>
+</resources>
