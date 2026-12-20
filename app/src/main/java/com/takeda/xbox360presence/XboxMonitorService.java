@@ -174,7 +174,7 @@ public class XboxMonitorService extends Service {
                 }
 
                 try {
-                    Thread.sleep(5000);
+                    Thread.sleep(1000);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     break;
@@ -266,6 +266,13 @@ public class XboxMonitorService extends Service {
             return;
         }
 
+        try {
+            DiscordBridge.clearRichPresence();
+            Log.i(TAG, "Solicitação de limpeza da Rich Presence enviada.");
+        } catch (Exception e) {
+            Log.e(TAG, "Erro ao limpar Rich Presence", e);
+        }
+
         running = false;
         serviceActive = false;
 
@@ -276,16 +283,11 @@ public class XboxMonitorService extends Service {
             worker = null;
         }
 
-        try {
-            DiscordBridge.clearRichPresence();
-        } catch (Exception e) {
-            Log.e(TAG, "Erro ao limpar Rich Presence", e);
-        }
-
         nova = null;
         lastGame = "";
 
-        getSharedPreferences("discbox_game_state", MODE_PRIVATE).edit().clear().apply();
+        getSharedPreferences("discbox_game_state", MODE_PRIVATE)
+                .edit().clear().apply();
 
         stopForeground(true);
         stopSelf();
