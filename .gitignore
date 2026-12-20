@@ -20,3 +20,6 @@ app/libs/discord_partner_sdk.aar
 *.keystore
 .idea/
 .DS_Store
+
+# Local development backups
+*.bak-language

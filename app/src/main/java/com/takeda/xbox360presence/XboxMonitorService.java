@@ -76,7 +76,7 @@ public class XboxMonitorService extends Service {
         if (running) return START_NOT_STICKY;
 
         Notification notification =
-                buildNotification("Conectando ao Xbox 360...");
+                buildNotification(getString(R.string.service_connecting));
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(
@@ -113,7 +113,7 @@ public class XboxMonitorService extends Service {
 
             if (ip == null || port == null ||
                     user == null || pass == null) {
-                postStop("Nenhuma conexão salva.");
+                postStop(getString(R.string.service_no_connection));
                 return;
             }
 
@@ -122,7 +122,7 @@ public class XboxMonitorService extends Service {
             NovaClient client = new NovaClient(ip, port, user, pass);
 
             if (!client.authenticate()) {
-                postStop("Falha ao conectar ao Xbox.");
+                postStop(getString(R.string.service_connection_failed));
                 return;
             }
 
@@ -132,7 +132,7 @@ public class XboxMonitorService extends Service {
 
             handler.post(() -> {
                 if (running) {
-                    updateNotification("Conectado. Monitorando jogos...");
+                    updateNotification(getString(R.string.service_connected));
                 }
             });
 
@@ -161,7 +161,7 @@ public class XboxMonitorService extends Service {
                                                     .getBoolean("game_notifications", true);
 
                                     if (gameNotifications) {
-                                        updateNotification("Jogando: " + game);
+                                        updateNotification(getString(R.string.playing_game, game));
                                     }
                                 } catch (Exception e) {
                                     Log.e(TAG, "Erro ao atualizar Discord", e);
@@ -183,7 +183,7 @@ public class XboxMonitorService extends Service {
 
         } catch (Exception e) {
             Log.e(TAG, "Erro no monitoramento", e);
-            postStop("Erro no monitoramento.");
+            postStop(getString(R.string.service_error));
         }
     }
 
@@ -204,12 +204,12 @@ public class XboxMonitorService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
-                    "Monitoramento do Xbox",
+                    getString(R.string.notification_channel),
                     NotificationManager.IMPORTANCE_LOW
             );
 
             channel.setDescription(
-                    "Status de monitoramento do Xbox 360"
+                    getString(R.string.notification_channel_desc)
             );
 
             NotificationManager manager =
