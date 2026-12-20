@@ -51,7 +51,7 @@
                             android:id="@+id/databaseInfo"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Seu Xbox 360 no Discord"
+                            android:text="@string/home_subtitle"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:layout_marginTop="3dp"/>
@@ -87,6 +87,28 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:layout_marginTop="10dp">
+
+                    <TextView
+                        android:id="@+id/languageButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:gravity="center"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:background="@drawable/bg_timer_pill"
+                        android:text="PT-BR  ▾"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp"
+                        android:fontFamily="sans-serif-bold"
+                        android:clickable="true"
+                        android:focusable="true"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:background="@drawable/bg_card"
                     android:padding="18dp"
@@ -112,7 +134,7 @@
                             android:id="@+id/gameLiveLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="AGUARDANDO JOGO"
+                            android:text="@string/waiting_status"
                             android:textColor="@color/text_secondary"
                             android:textSize="9sp"
                             android:fontFamily="sans-serif-bold"
@@ -122,7 +144,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Atividade no console"
+                        android:text="@string/console_activity"
                         android:textColor="@color/text_primary"
                         android:textSize="19sp"
                         android:fontFamily="sans-serif-bold"
@@ -150,7 +172,7 @@
                         android:id="@+id/gameText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Aguardando jogo..."
+                        android:text="@string/waiting_game"
                         android:textColor="@color/text_primary"
                         android:textSize="19sp"
                         android:fontFamily="sans-serif-bold"
@@ -161,7 +183,7 @@
                         android:id="@+id/gameTimerText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Tempo de jogo: --"
+                        android:text="@string/game_time"
                         android:textColor="@color/xbox_green_light"
                         android:textSize="13sp"
                         android:fontFamily="sans-serif-medium"
@@ -187,7 +209,7 @@
                         android:id="@+id/statusText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Desconectado"
+                        android:text="@string/disconnected"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp"
                         android:gravity="center"
@@ -198,7 +220,7 @@
                         android:visibility="gone"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Diagnóstico da capa..."
+                        android:text="@string/cover_diagnostic"
                         android:textColor="@color/text_secondary"
                         android:textSize="10sp"
                         android:layout_marginTop="6dp"/>
@@ -222,7 +244,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="SUA ATIVIDADE NO DISCORD"
+                            android:text="@string/your_discord_activity"
                             android:textColor="@color/xbox_green_light"
                             android:textSize="10sp"
                             android:fontFamily="sans-serif-bold"
@@ -231,7 +253,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="RICH PRESENCE"
+                            android:text="@string/rich_presence"
                             android:textColor="@color/text_secondary"
                             android:textSize="9sp"
                             android:fontFamily="sans-serif-medium"/>
@@ -263,7 +285,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="JOGANDO"
+                                android:text="@string/playing"
                                 android:textColor="@color/xbox_green_light"
                                 android:textSize="9sp"
                                 android:fontFamily="sans-serif-bold"
@@ -273,7 +295,7 @@
                                 android:id="@+id/discordPreviewGame"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Aguardando jogo..."
+                                android:text="@string/waiting_game"
                                 android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:fontFamily="sans-serif-bold"
@@ -292,7 +314,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="A atividade é atualizada automaticamente no seu perfil."
+                        android:text="@string/activity_auto_profile"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp"
                         android:layout_marginTop="11dp"/>
@@ -309,7 +331,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="COMECE POR AQUI"
+                        android:text="@string/get_started"
                         android:textColor="@color/xbox_green_light"
                         android:textSize="10sp"
                         android:fontFamily="sans-serif-bold"
@@ -318,7 +340,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Conecte seu Xbox 360 à rede local para começar a compartilhar seus jogos no Discord."
+                        android:text="@string/connect_intro"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:lineSpacingExtra="3dp"
@@ -367,7 +389,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Sua atividade, direto do Xbox 360"
+                    android:text="@string/home_discord_subtitle"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp"
                     android:layout_marginTop="5dp"
@@ -431,7 +453,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="RICH PRESENCE"
+                        android:text="@string/rich_presence"
                         android:textColor="@color/xbox_green_light"
                         android:textSize="11sp"
                         android:letterSpacing="0.12"
@@ -440,7 +462,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Mostre no seu perfil do Discord o jogo que está rodando no seu Xbox 360. O Disc Box identifica o jogo e atualiza sua atividade automaticamente."
+                        android:text="@string/presence_description"
                         android:textColor="@color/text_secondary"
                         android:textSize="14sp"
                         android:lineSpacingExtra="4dp"
@@ -451,7 +473,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="RECURSOS DA INTEGRAÇÃO"
+                    android:text="@string/integration_features"
                     android:textColor="@color/xbox_green_light"
                     android:textSize="11sp"
                     android:letterSpacing="0.12"
@@ -469,7 +491,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="01   DETECÇÃO AUTOMÁTICA"
+                        android:text="@string/automatic_detection"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp"
                         android:fontFamily="sans-serif-bold"/>
@@ -477,7 +499,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="O jogo atual é identificado diretamente no Xbox 360 pela rede local."
+                        android:text="@string/automatic_detection_desc"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:lineSpacingExtra="3dp"
@@ -493,7 +515,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="02   CAPAS DOS JOGOS"
+                        android:text="@string/game_covers"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp"
                         android:fontFamily="sans-serif-bold"/>
@@ -501,7 +523,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="A atividade pode exibir a arte correspondente ao jogo identificado."
+                        android:text="@string/game_covers_desc"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:lineSpacingExtra="3dp"
@@ -517,7 +539,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="03   ATUALIZAÇÃO AUTOMÁTICA"
+                        android:text="@string/automatic_update"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp"
                         android:fontFamily="sans-serif-bold"/>
@@ -525,7 +547,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Ao trocar de jogo, o Disc Box atualiza as informações da atividade sem precisar fazer isso manualmente."
+                        android:text="@string/automatic_update_desc"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:lineSpacingExtra="3dp"
@@ -544,7 +566,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="CONEXÃO DIRETA"
+                        android:text="@string/direct_connection"
                         android:textColor="@color/xbox_green_light"
                         android:textSize="11sp"
                         android:letterSpacing="0.12"
@@ -553,7 +575,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="A comunicação com o console acontece pela rede local. O Disc Box não depende de token de sessão do Xbox para publicar sua atividade no Discord."
+                        android:text="@string/direct_connection_desc"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:lineSpacingExtra="4dp"
@@ -590,7 +612,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Conexões"
+                    android:text="@string/connections"
                     android:textColor="@color/text_primary"
                     android:textSize="30sp"
                     android:fontFamily="sans-serif-black"
@@ -599,7 +621,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Configure o acesso ao seu console"
+                    android:text="@string/configure_console"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp"
                     android:layout_marginTop="5dp"
@@ -615,7 +637,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="CONEXÃO NOVA"
+                        android:text="@string/new_connection"
                         android:textColor="@color/xbox_green_light"
                         android:textSize="11sp"
                         android:letterSpacing="0.12"
@@ -691,7 +713,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="54dp"
                         android:layout_marginTop="18dp"
-                        android:text="Conectar ao Xbox"
+                        android:text="@string/connect_xbox"
                         android:textAllCaps="false"
                         android:background="@drawable/bg_primary_button"
                         android:backgroundTint="@null"
@@ -723,7 +745,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Configurações"
+                    android:text="@string/settings"
                     android:textColor="@color/text_primary"
                     android:textSize="30sp"
                     android:fontFamily="sans-serif-black"
@@ -732,7 +754,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Ajuste o comportamento do Disc Box"
+                    android:text="@string/settings_subtitle"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp"
                     android:layout_marginTop="5dp"
@@ -781,7 +803,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Compartilhe sua atividade do Xbox 360 no Discord."
+                            android:text="@string/share_activity"
                             android:textColor="@color/text_secondary"
                             android:textSize="13sp"
                             android:layout_marginTop="5dp"/>
@@ -813,7 +835,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="MONITORAMENTO"
+                    android:text="@string/monitoring_section"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"
                     android:letterSpacing="0.12"
@@ -852,7 +874,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Iniciar monitoramento automaticamente"
+                                android:text="@string/auto_monitor"
                                 android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:textStyle="bold"/>
@@ -860,7 +882,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Conectar ao Xbox 360 na abertura do aplicativo."
+                                android:text="@string/auto_monitor_desc"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="12sp"
                                 android:layout_marginTop="4dp"/>
@@ -907,7 +929,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Notificações ao trocar de jogo"
+                                android:text="@string/game_notifications"
                                 android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:textStyle="bold"/>
@@ -915,7 +937,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Avisar quando a atividade no Xbox 360 mudar."
+                                android:text="@string/game_notifications_desc"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="12sp"
                                 android:layout_marginTop="4dp"/>
@@ -936,7 +958,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="APARÊNCIA"
+                    android:text="@string/appearance"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"
                     android:letterSpacing="0.12"
@@ -970,7 +992,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Tema"
+                            android:text="@string/theme"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold"/>
@@ -979,7 +1001,7 @@
                             android:id="@+id/themeDescription"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Escuro (padrão)"
+                            android:text="@string/dark_default"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:layout_marginTop="4dp"/>
@@ -998,7 +1020,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="match_parent"
                             android:gravity="center"
-                            android:text="♫ Escuro"
+                            android:text="@string/dark"
                             android:textColor="@color/text_primary"
                             android:textStyle="bold"
                             android:textSize="12sp"
@@ -1011,7 +1033,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="match_parent"
                             android:gravity="center"
-                            android:text="☼ Claro"
+                            android:text="@string/light"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp"
                             android:paddingStart="10dp"
@@ -1023,7 +1045,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="SOBRE"
+                    android:text="@string/about"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"
                     android:letterSpacing="0.12"
@@ -1063,7 +1085,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Sobre o Disc Box"
+                                android:text="@string/about_discbox"
                                 android:textColor="@color/text_primary"
                                 android:textSize="15sp"
                                 android:textStyle="bold"/>
@@ -1071,7 +1093,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Xbox 360 • Discord\nConecte seu Xbox 360 à rede local e compartilhe automaticamente sua atividade no Discord."
+                                android:text="@string/about_description"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="12sp"
                                 android:layout_marginTop="4dp"/>
@@ -1171,7 +1193,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Desenvolvido por"
+                                android:text="@string/developed_by"
                                 android:textColor="@color/text_primary"
                                 android:textSize="15sp"
                                 android:textStyle="bold"/>
@@ -1219,7 +1241,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Feito para Xbox 360"
+                        android:text="@string/made_for_xbox"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"/>
                 </LinearLayout>
@@ -1248,7 +1270,7 @@
             android:drawableTop="@drawable/ic_nav_home"
             android:drawablePadding="5dp"
             android:paddingTop="9dp"
-            android:text="Início"
+            android:text="@string/nav_home"
             android:textColor="@color/nav_item_tint"
             android:textSize="11sp"
             android:fontFamily="sans-serif-medium"
@@ -1280,7 +1302,7 @@
             android:drawableTop="@drawable/ic_nav_connections"
             android:drawablePadding="5dp"
             android:paddingTop="9dp"
-            android:text="Conexões"
+            android:text="@string/connections"
             android:textColor="@color/nav_item_tint"
             android:textSize="11sp"
             android:fontFamily="sans-serif-medium"
@@ -1296,7 +1318,7 @@
             android:drawableTop="@drawable/ic_nav_settings"
             android:drawablePadding="5dp"
             android:paddingTop="9dp"
-            android:text="Config."
+            android:text="@string/nav_settings"
             android:textColor="@color/nav_item_tint"
             android:textSize="11sp"
             android:fontFamily="sans-serif-medium"

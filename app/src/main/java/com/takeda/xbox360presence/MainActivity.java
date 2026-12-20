@@ -30,10 +30,13 @@ public class MainActivity extends Activity {
                 newBase.getSharedPreferences("discbox_settings", MODE_PRIVATE);
 
         boolean darkTheme = prefs.getBoolean("dark_theme", true);
+        String language = prefs.getString("language", "pt-BR");
 
         Configuration config = new Configuration(
                 newBase.getResources().getConfiguration()
         );
+
+        config.setLocale(java.util.Locale.forLanguageTag(language));
 
         config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK)
                 | (darkTheme
@@ -97,22 +100,22 @@ public class MainActivity extends Activity {
             boolean hasGame = !game.isEmpty() && !titleId.isEmpty();
 
             if (discordPreviewGame != null) {
-                discordPreviewGame.setText(hasGame ? game : "Aguardando jogo...");
+                discordPreviewGame.setText(hasGame ? game : getString(R.string.waiting_game));
             }
 
             if (connectionBadge != null) {
-                connectionBadge.setText("MONITORANDO");
+                connectionBadge.setText(getString(R.string.monitoring));
             }
 
             if (gameLiveLabel != null) {
-                gameLiveLabel.setText(hasGame ? "AO VIVO" : "AGUARDANDO JOGO");
+                gameLiveLabel.setText(hasGame ? getString(R.string.live) : getString(R.string.waiting_status));
             }
 
             if (gameText != null) {
                 if (!game.isEmpty() && !titleId.isEmpty()) {
-                    gameText.setText("Jogando: " + game);
+                    gameText.setText(getString(R.string.playing_game, game));
                 } else {
-                    gameText.setText("Aguardando jogo...");
+                    gameText.setText(getString(R.string.waiting_game));
                 }
             }
 
@@ -182,21 +185,22 @@ public class MainActivity extends Activity {
         gameLiveLabel = findViewById(R.id.gameLiveLabel);
 
         TextView databaseInfo = findViewById(R.id.databaseInfo);
-        databaseInfo.setText("Base de jogos: " + database.size() + " títulos");
+        databaseInfo.setText(getString(R.string.database_info, database.size()));
 
         boolean monitoring = XboxMonitorService.isRunning();
-        connectionBadge.setText(monitoring ? "MONITORANDO" : "DESCONECTADO");
-        gameLiveLabel.setText("AGUARDANDO JOGO");
+        connectionBadge.setText(monitoring ? getString(R.string.monitoring) : getString(R.string.disconnected));
+        gameLiveLabel.setText(getString(R.string.waiting_status));
 
 
         setupNavigation();
+        setupLanguageSelector();
         setupSettingsControls();
 
         if (!XboxMonitorService.isRunning()) {
             handler.post(callbackLoop);
         } else {
-            statusText.setText("Monitoramento em segundo plano ativo.");
-            connectButton.setText("Monitorando");
+            statusText.setText(getString(R.string.background_monitoring));
+            connectButton.setText(getString(R.string.monitoring_button));
             handler.removeCallbacks(gameStateLoop);
             handler.post(gameStateLoop);
         }
@@ -213,6 +217,37 @@ public class MainActivity extends Activity {
         connectButton.setOnClickListener(v -> connectToXbox());
         autoConnectSaved();
 
+    }
+
+    private void setupLanguageSelector() {
+        TextView languageButton = findViewById(R.id.languageButton);
+        if (languageButton == null) return;
+
+        android.content.SharedPreferences prefs =
+                getSharedPreferences("discbox_settings", MODE_PRIVATE);
+
+        String currentLanguage = prefs.getString("language", "pt-BR");
+        languageButton.setText(currentLanguage.equals("en") ? "EN  ▾" : "PT-BR  ▾");
+
+        languageButton.setOnClickListener(v -> {
+            String[] languages = {
+                    getString(R.string.language_portuguese),
+                    getString(R.string.language_english)
+            };
+
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle(R.string.language)
+                    .setItems(languages, (dialog, which) -> {
+                        String selectedLanguage = which == 1 ? "en" : "pt-BR";
+
+                        prefs.edit()
+                                .putString("language", selectedLanguage)
+                                .apply();
+
+                        recreate();
+                    })
+                    .show();
+        });
     }
 
     private void setupSettingsControls() {
@@ -324,7 +359,7 @@ public class MainActivity extends Activity {
 
         if (ips.isEmpty() || ports.isEmpty() ||
                 users.isEmpty() || passwords.isEmpty()) {
-            statusText.setText("Monitoramento automático: nenhuma conexão salva.");
+            statusText.setText(getString(R.string.auto_monitor_none));
             return;
         }
 
@@ -333,7 +368,7 @@ public class MainActivity extends Activity {
         userField.setText(users.get(0));
         passField.setText(passwords.get(0));
 
-        statusText.setText("Restaurando conexão salva...");
+        statusText.setText(getString(R.string.restoring_connection));
         connectToXbox();
     }
 
@@ -435,7 +470,7 @@ public class MainActivity extends Activity {
 
     private void connectToXbox() {
         if (XboxMonitorService.isRunning()) {
-            statusText.setText("O monitoramento em segundo plano já está ativo.");
+            statusText.setText(getString(R.string.already_monitoring));
             return;
         }
 
@@ -446,12 +481,12 @@ public class MainActivity extends Activity {
 
         if (ip.isEmpty() || port.isEmpty() ||
             user.isEmpty() || pass.isEmpty()) {
-            statusText.setText("Preencha todos os campos.");
+            statusText.setText(getString(R.string.fill_all_fields));
             return;
         }
 
         connectButton.setEnabled(false);
-        statusText.setText("Conectando ao Xbox...");
+        statusText.setText(getString(R.string.connecting_xbox));
 
         executor.execute(() -> {
             NovaClient client = new NovaClient(ip, port, user, pass);
@@ -474,8 +509,8 @@ public class MainActivity extends Activity {
                     handler.removeCallbacks(pollLoop);
                     handler.removeCallbacks(callbackLoop);
 
-                    statusText.setText("Xbox conectado! Iniciando monitoramento...");
-                    connectButton.setText("Monitorando");
+                    statusText.setText(getString(R.string.xbox_connected));
+                    connectButton.setText(getString(R.string.monitoring_button));
 
                     Intent serviceIntent =
                             new Intent(MainActivity.this, XboxMonitorService.class);
@@ -489,7 +524,7 @@ public class MainActivity extends Activity {
                     handler.removeCallbacks(gameStateLoop);
                     handler.postDelayed(gameStateLoop, 1000);
                 } else {
-                    statusText.setText("Falha na conexão. Confira IP, usuário e senha.");
+                    statusText.setText(getString(R.string.connection_failed));
                 }
             });
         });
@@ -507,12 +542,12 @@ public class MainActivity extends Activity {
                     String game = database.getTitle(titleId);
 
                     runOnUiThread(() -> {
-                        gameText.setText("Jogando: " + game);
+                        gameText.setText(getString(R.string.playing_game, game));
 
                         if (!game.equals(lastGame)) {
                             lastGame = game;
                             startPresence(game, titleId);
-                            statusText.setText("Discord atualizado!");
+                            statusText.setText(getString(R.string.discord_updated));
                         }
                     });
                 }
@@ -538,10 +573,10 @@ public class MainActivity extends Activity {
         }
         normalizedId = normalizedId.toUpperCase(java.util.Locale.ROOT);
 
-        setCoverDebug("Title ID recebido: [" + normalizedId + "]");
+        setCoverDebug(getString(R.string.cover_received_id, normalizedId));
         if (!normalizedId.matches("[0-9A-F]{8}")) {
             lastCoverTitleId = "";
-            setCoverDebug("ID inválido ou vazio; confira o Title ID.");
+            setCoverDebug(getString(R.string.cover_invalid_id));
             if (gameCover != null) gameCover.setVisibility(View.GONE);
             if (discordPreviewCover != null) discordPreviewCover.setImageDrawable(null);
             return;
@@ -550,7 +585,7 @@ public class MainActivity extends Activity {
         if (normalizedId.equals(lastCoverTitleId)) return;
         lastCoverTitleId = normalizedId;
         final String requestedId = normalizedId;
-        setCoverDebug("Buscando capa: " + requestedId);
+        setCoverDebug(getString(R.string.cover_searching, requestedId));
 
         if (gameCover != null) gameCover.setVisibility(View.GONE);
         if (discordPreviewCover != null) discordPreviewCover.setImageDrawable(null);
@@ -567,7 +602,7 @@ public class MainActivity extends Activity {
                 if (cacheFile.exists()) {
                     bitmap = BitmapFactory.decodeFile(cacheFile.getAbsolutePath());
                     if (bitmap == null) cacheFile.delete();
-                    else setCoverDebug("Capa encontrada no cache: " + requestedId);
+                    else setCoverDebug(getString(R.string.cover_cache_found, requestedId));
                 }
 
                 if (bitmap == null) {
@@ -580,7 +615,7 @@ public class MainActivity extends Activity {
 
                     int responseCode = connection.getResponseCode();
                     android.util.Log.i("DiscBoxCover", "Resposta do servidor para " + requestedId + ": " + responseCode);
-                    setCoverDebug("Servidor respondeu HTTP " + responseCode + " para " + requestedId);
+                    setCoverDebug(getString(R.string.cover_http_error, responseCode, requestedId));
                     if (responseCode == HttpURLConnection.HTTP_OK) {
                         try (InputStream input = connection.getInputStream()) {
                             bitmap = BitmapFactory.decodeStream(input);
@@ -593,7 +628,7 @@ public class MainActivity extends Activity {
                     }
                 }
             } catch (Exception e) {
-                setCoverDebug("Erro ao baixar capa: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+                setCoverDebug(getString(R.string.cover_download_error, e.getClass().getSimpleName(), String.valueOf(e.getMessage())));
                 android.util.Log.e("DiscBox", "Erro ao carregar capa: " + requestedId, e);
             } finally {
                 if (connection != null) connection.disconnect();
@@ -601,8 +636,8 @@ public class MainActivity extends Activity {
 
             android.util.Log.i("DiscBoxCover", "Imagem carregada para " + requestedId + ": " + (bitmap != null));
             final Bitmap result = bitmap;
-            if (result != null) setCoverDebug("Capa carregada: " + requestedId);
-            else setCoverDebug("Nenhuma imagem recebida para " + requestedId);
+            if (result != null) setCoverDebug(getString(R.string.cover_loaded, requestedId));
+            else setCoverDebug(getString(R.string.cover_not_received, requestedId));
             runOnUiThread(() -> {
                 if (gameCover == null || !requestedId.equals(lastCoverTitleId)) return;
                 if (result != null) {
