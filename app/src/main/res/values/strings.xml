@@ -85,4 +85,19 @@ Conecte seu Xbox 360 à rede local e compartilhe automaticamente sua atividade n
     <string name="service_error">Erro no monitoramento.</string>
     <string name="notification_channel">Monitoramento do Xbox</string>
     <string name="notification_channel_desc">Status de monitoramento do Xbox 360</string>
+    <string name="diagnostics_export">Exportar diagnósticos</string>
+    <string name="diagnostics_export_desc">Salvar registros técnicos para análise de problemas.</string>
+    <string name="diagnostics_export_failed">Não foi possível exportar os diagnósticos.</string>
+    <string name="diagnostics_export_saved">Diagnósticos salvos com sucesso.</string>
+
+    <string name="discovery_button">Buscar porta automaticamente</string>
+    <string name="discovery_cancel">Cancelar busca</string>
+    <string name="discovery_starting">Iniciando busca pela porta NOVA...</string>
+    <string name="discovery_scanning_progress">Verificando portas: %1$d de %2$d</string>
+    <string name="discovery_cancelling">Cancelando busca...</string>
+    <string name="discovery_cancelled">Busca cancelada.</string>
+    <string name="discovery_fill_fields">Informe o IP, usuário e senha do NOVA.</string>
+    <string name="discovery_found">Porta NOVA encontrada: %1$d</string>
+    <string name="discovery_found_connecting">Porta encontrada. Autenticando...</string>
+    <string name="discovery_not_found">Nenhuma porta NOVA válida encontrada. Confira IP e credenciais.</string>
 </resources>

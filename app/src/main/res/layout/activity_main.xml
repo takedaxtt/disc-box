@@ -721,6 +721,38 @@
                         android:textSize="15sp"
                         android:textStyle="bold"
                         android:stateListAnimator="@null"/>
+
+                    <Button
+                        android:id="@+id/discoveryButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="9dp"
+                        android:text="@string/discovery_button"
+                        android:textAllCaps="false"
+                        android:background="@drawable/bg_input"
+                        android:backgroundTint="@null"
+                        android:textColor="@color/xbox_green_light"
+                        android:textSize="14sp"
+                        android:stateListAnimator="@null"/>
+
+                    <ProgressBar
+                        android:id="@+id/discoveryProgress"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="6dp"
+                        android:layout_marginTop="12dp"
+                        android:max="65535"
+                        android:progress="0"
+                        android:visibility="gone"/>
+
+                    <TextView
+                        android:id="@+id/discoveryStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"
+                        android:visibility="gone"/>
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
@@ -1159,6 +1191,60 @@
                             android:text="↗"
                             android:textColor="@color/text_secondary"
                             android:textSize="22sp"/>
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/divider"/>
+
+                    <LinearLayout
+                        android:id="@+id/diagnosticsExportRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:gravity="center"
+                            android:text="⇩"
+                            android:textColor="@color/xbox_green_light"
+                            android:textSize="24sp"
+                            android:background="@drawable/bg_timer_pill"/>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:layout_marginStart="12dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/diagnostics_export"
+                                android:textColor="@color/text_primary"
+                                android:textSize="15sp"
+                                android:textStyle="bold"/>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/diagnostics_export_desc"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp"
+                                android:layout_marginTop="4dp"/>
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="›"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="28sp"/>
                     </LinearLayout>
 
                     <View

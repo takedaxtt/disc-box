@@ -36,6 +36,8 @@ public class XboxMonitorService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     private volatile boolean running = false;
+    private volatile boolean drainingCallbacks = false;
+    private boolean presenceClearRequested = false;
     private ExecutorService worker;
     private NovaClient nova;
     private TitleDatabase database;
@@ -44,7 +46,7 @@ public class XboxMonitorService extends Service {
     private final Runnable callbackLoop = new Runnable() {
         @Override
         public void run() {
-            if (!running) return;
+            if (!running && !drainingCallbacks) return;
 
             try {
                 DiscordBridge.runDiscordCallbacks();
@@ -52,9 +54,23 @@ public class XboxMonitorService extends Service {
                 Log.e(TAG, "Erro nos callbacks Discord", e);
             }
 
-            if (running) {
+            if (running || drainingCallbacks) {
                 handler.postDelayed(this, 100);
             }
+        }
+    };
+
+    private final Runnable finalizeStopRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!drainingCallbacks) return;
+
+            Diagnostics.log("callback_drain_finished");
+            drainingCallbacks = false;
+            handler.removeCallbacks(callbackLoop);
+
+            stopForeground(true);
+            stopSelf();
         }
     };
 
@@ -62,6 +78,9 @@ public class XboxMonitorService extends Service {
     public void onCreate() {
         super.onCreate();
         database = new TitleDatabase(getApplicationContext());
+        Diagnostics.startSession(this);
+        DiscordBridge.configureDiagnostics(Diagnostics.getDirectory());
+        Diagnostics.log("service_created");
         createNotificationChannel();
     }
 
@@ -69,12 +88,19 @@ public class XboxMonitorService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
 
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            Diagnostics.log("stop_action_received");
             stopMonitoring();
+            return START_NOT_STICKY;
+        }
+
+        if (drainingCallbacks) {
+            Diagnostics.log("monitor_start_ignored_callbacks_draining");
             return START_NOT_STICKY;
         }
 
         if (running) return START_NOT_STICKY;
 
+        Diagnostics.log("monitor_start_requested");
         Notification notification =
                 buildNotification(getString(R.string.service_connecting));
 
@@ -113,6 +139,7 @@ public class XboxMonitorService extends Service {
 
             if (ip == null || port == null ||
                     user == null || pass == null) {
+                Diagnostics.log("nova_configuration_missing");
                 postStop(getString(R.string.service_no_connection));
                 return;
             }
@@ -121,14 +148,42 @@ public class XboxMonitorService extends Service {
 
             NovaClient client = new NovaClient(ip, port, user, pass);
 
+            Diagnostics.log("nova_auth_started");
             if (!client.authenticate()) {
+                Diagnostics.log("nova_auth_failed");
                 postStop(getString(R.string.service_connection_failed));
                 return;
             }
 
             if (!running) return;
 
+            Diagnostics.log("nova_auth_success");
             nova = client;
+
+            // Buscar metadados uma única vez por conexão.
+            NovaClient.ProfileInfo profileInfo = null;
+            NovaClient.ConsoleInfo consoleInfo = null;
+
+            try {
+                profileInfo = client.getPrimaryProfile();
+                consoleInfo = client.getConsoleInfo();
+                Diagnostics.log(
+                    "metadata_loaded profile=" + (profileInfo != null)
+                    + " console=" + (consoleInfo != null)
+                );
+            } catch (Exception e) {
+                Diagnostics.log("metadata_read_exception "
+                    + e.getClass().getSimpleName());
+            }
+
+            final String presenceGamertag =
+                profileInfo != null ? profileInfo.gamertag : "";
+            final int presenceGamerscore =
+                profileInfo != null ? profileInfo.gamerscore : 0;
+            final String presenceMotherboard =
+                consoleInfo != null ? consoleInfo.motherboard : "";
+            final String presenceDashboard =
+                consoleInfo != null ? consoleInfo.dashboardVersion : "";
 
             handler.post(() -> {
                 if (running) {
@@ -136,41 +191,111 @@ public class XboxMonitorService extends Service {
                 }
             });
 
+            int consecutiveFailures = 0;
+
             while (running) {
                 try {
                     String titleId = nova.getCurrentTitleId();
 
-                    if (titleId != null && !titleId.isEmpty()) {
-                        String game = database.getTitle(titleId);
+                    if (titleId == null) {
+                        Diagnostics.log("nova_query_failed");
+                        consecutiveFailures++;
+                        Log.w(TAG, "Falha na consulta NOVA: "
+                                + consecutiveFailures + "/3");
 
-                        if (game != null && !game.equals(lastGame)) {
-                            if (!running) break;
+                        if (consecutiveFailures >= 3) {
+                            postStop(getString(R.string.service_connection_failed));
+                            break;
+                        }
+                    } else {
+                        consecutiveFailures = 0;
+                        Diagnostics.log("nova_query_success");
 
-                            handler.post(() -> {
-                                if (!running || game.equals(lastGame)) return;
+                        if (titleId.isEmpty()) {
+                            boolean savedGame = !getSharedPreferences(
+                                    "discbox_game_state", MODE_PRIVATE)
+                                    .getString("game", "").isEmpty();
 
-                                lastGame = game;
+                            if (!lastGame.isEmpty() || savedGame) {
+                                Diagnostics.log("xbox_no_game");
+                                lastGame = "";
 
-                                getSharedPreferences("discbox_game_state", MODE_PRIVATE).edit().putString("game", game).putString("titleId", titleId).putLong("startedAt", System.currentTimeMillis()).apply();
+                                handler.post(() -> {
+                                    if (!running) return;
 
-                                try {
-                                    DiscordBridge.startPresence(game, titleId);
-                                    Log.i(TAG, "Jogo detectado: " + game);
-                                    boolean gameNotifications =
-                                            getSharedPreferences("discbox_settings", MODE_PRIVATE)
-                                                    .getBoolean("game_notifications", true);
-
-                                    if (gameNotifications) {
-                                        updateNotification(getString(R.string.playing_game, game));
+                                    try {
+                                        Diagnostics.log("clear_requested_xbox_no_game");
+                                        DiscordBridge.clearRichPresence();
+                                        Diagnostics.log("clear_returned_xbox_no_game");
+                                        Log.i(TAG, "Rich Presence limpa: Xbox sem jogo.");
+                                    } catch (Exception e) {
+                                        Log.e(TAG, "Erro ao limpar presença", e);
                                     }
-                                } catch (Exception e) {
-                                    Log.e(TAG, "Erro ao atualizar Discord", e);
-                                }
-                            });
+
+                                    getSharedPreferences(
+                                            "discbox_game_state", MODE_PRIVATE)
+                                            .edit().clear().apply();
+
+                                    updateNotification(
+                                            getString(R.string.service_connected));
+                                });
+                            }
+                        } else {
+                            String game = database.getTitle(titleId);
+
+                            if (game != null && !game.equals(lastGame)) {
+                                Diagnostics.log("game_detected titleId=" + titleId + " game=" + game);
+                                if (!running) break;
+
+                                handler.post(() -> {
+                                    if (!running || game.equals(lastGame)) return;
+
+                                    lastGame = game;
+
+                                    long startedAt = System.currentTimeMillis();
+
+                                    getSharedPreferences(
+                                            "discbox_game_state", MODE_PRIVATE)
+                                            .edit()
+                                            .putString("game", game)
+                                            .putString("titleId", titleId)
+                                            .putLong("startedAt", startedAt)
+                                            .apply();
+
+                                    try {
+                                        Diagnostics.log("presence_update_requested titleId=" + titleId);
+                                        DiscordBridge.startPresenceWithMetadata(
+                                                game, titleId, startedAt,
+                                                presenceGamertag, presenceGamerscore,
+                                                presenceMotherboard, presenceDashboard);
+                                        Diagnostics.log("presence_update_call_returned");
+                                        Log.i(TAG, "Jogo detectado: " + game);
+
+                                        boolean gameNotifications =
+                                                getSharedPreferences(
+                                                        "discbox_settings", MODE_PRIVATE)
+                                                        .getBoolean("game_notifications", true);
+
+                                        if (gameNotifications) {
+                                            updateNotification(
+                                                    getString(R.string.playing_game, game));
+                                        }
+                                    } catch (Exception e) {
+                                        Log.e(TAG, "Erro ao atualizar Discord", e);
+                                    }
+                                });
+                            }
                         }
                     }
                 } catch (Exception e) {
+                    consecutiveFailures++;
+                    Diagnostics.log("nova_query_exception " + e.getClass().getSimpleName() + ": " + e.getMessage());
                     Log.e(TAG, "Erro ao consultar Xbox", e);
+
+                    if (consecutiveFailures >= 3) {
+                        postStop(getString(R.string.service_connection_failed));
+                        break;
+                    }
                 }
 
                 try {
@@ -182,6 +307,7 @@ public class XboxMonitorService extends Service {
             }
 
         } catch (Exception e) {
+            Diagnostics.log("monitor_exception " + e.getClass().getSimpleName() + ": " + e.getMessage());
             Log.e(TAG, "Erro no monitoramento", e);
             postStop(getString(R.string.service_error));
         }
@@ -259,24 +385,34 @@ public class XboxMonitorService extends Service {
     }
 
     private void stopMonitoring() {
-        if (!running) {
-            serviceActive = false;
-            stopForeground(true);
-            stopSelf();
+        Diagnostics.log("stop_monitoring_called running=" + running);
+
+        if (drainingCallbacks) {
+            Diagnostics.log("stop_ignored_callbacks_already_draining");
             return;
         }
 
+        // Interrompe imediatamente o monitoramento do Xbox.
+        running = false;
+        serviceActive = false;
+        drainingCallbacks = true;
+
         try {
+            Diagnostics.log("clear_requested_stop_monitoring");
             DiscordBridge.clearRichPresence();
+            presenceClearRequested = true;
+            Diagnostics.log("clear_returned_stop_monitoring");
             Log.i(TAG, "Solicitação de limpeza da Rich Presence enviada.");
         } catch (Exception e) {
             Log.e(TAG, "Erro ao limpar Rich Presence", e);
+            Diagnostics.log("clear_failed_stop_monitoring: " + e);
         }
 
-        running = false;
-        serviceActive = false;
-
+        // Mantém somente os callbacks do Discord durante a janela de limpeza.
         handler.removeCallbacks(callbackLoop);
+        handler.removeCallbacks(finalizeStopRunnable);
+        handler.post(callbackLoop);
+        handler.postDelayed(finalizeStopRunnable, 1500);
 
         if (worker != null) {
             worker.shutdownNow();
@@ -289,22 +425,39 @@ public class XboxMonitorService extends Service {
         getSharedPreferences("discbox_game_state", MODE_PRIVATE)
                 .edit().clear().apply();
 
-        stopForeground(true);
-        stopSelf();
+        Diagnostics.log("callback_drain_started duration_ms=1500");
     }
 
     @Override
     public void onDestroy() {
+        Diagnostics.log("service_destroy_started");
+
+        // Evita solicitar a limpeza novamente após o encerramento controlado.
+        if (!presenceClearRequested) {
+            try {
+                Diagnostics.log("clear_requested_on_destroy");
+                DiscordBridge.clearRichPresence();
+                presenceClearRequested = true;
+                Diagnostics.log("clear_returned_on_destroy");
+                Log.i(TAG, "Rich Presence limpa durante onDestroy.");
+            } catch (Exception e) {
+                Log.e(TAG, "Erro ao limpar Rich Presence no onDestroy", e);
+            }
+        }
+
         running = false;
         serviceActive = false;
+        drainingCallbacks = false;
 
         handler.removeCallbacks(callbackLoop);
+        handler.removeCallbacks(finalizeStopRunnable);
 
         if (worker != null) {
             worker.shutdownNow();
             worker = null;
         }
 
+        Diagnostics.log("service_destroyed");
         super.onDestroy();
     }
 

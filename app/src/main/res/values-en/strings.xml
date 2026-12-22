@@ -85,4 +85,19 @@ Connect your Xbox 360 to your local network and automatically share your activit
     <string name="service_error">Monitoring error.</string>
     <string name="notification_channel">Xbox Monitoring</string>
     <string name="notification_channel_desc">Xbox 360 monitoring status</string>
+    <string name="diagnostics_export">Export diagnostics</string>
+    <string name="diagnostics_export_desc">Save technical logs for troubleshooting.</string>
+    <string name="diagnostics_export_failed">Could not export diagnostics.</string>
+    <string name="diagnostics_export_saved">Diagnostics saved successfully.</string>
+
+    <string name="discovery_button">Find port automatically</string>
+    <string name="discovery_cancel">Cancel search</string>
+    <string name="discovery_starting">Starting NOVA port search...</string>
+    <string name="discovery_scanning_progress">Checking ports: %1$d of %2$d</string>
+    <string name="discovery_cancelling">Cancelling search...</string>
+    <string name="discovery_cancelled">Search cancelled.</string>
+    <string name="discovery_fill_fields">Enter the NOVA IP, username, and password.</string>
+    <string name="discovery_found">NOVA port found: %1$d</string>
+    <string name="discovery_found_connecting">Port found. Authenticating...</string>
+    <string name="discovery_not_found">No valid NOVA port found. Check the IP and credentials.</string>
 </resources>

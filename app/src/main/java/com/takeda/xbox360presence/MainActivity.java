@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 
 public class MainActivity extends Activity {
@@ -68,12 +69,21 @@ public class MainActivity extends Activity {
     private TextView gameLiveLabel;
     private String lastCoverTitleId = "";
     private final ExecutorService coverExecutor = Executors.newSingleThreadExecutor();
-    private Button connectButton;
+    private final ExecutorService discoveryExecutor = Executors.newSingleThreadExecutor();
+    private final AtomicBoolean discoveryCancelled = new AtomicBoolean(false);
+    private Button connectButton, discoveryButton;
+    private ProgressBar discoveryProgress;
+    private TextView discoveryStatus;
+    private boolean discoveryRunning = false;
     private TitleDatabase database;
     private ConnectionStore connectionStore;
     private NovaClient nova;
     private String lastGame = "";
     private boolean connected = false;
+    private static final int REQUEST_EXPORT_DIAGNOSTICS = 7421;
+    private static final String STATE_PENDING_DIAGNOSTICS_EXPORT = "pending_diagnostics_export";
+    private File pendingDiagnosticsExport;
+
 
     private final Runnable callbackLoop = new Runnable() {
         @Override
@@ -150,6 +160,16 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        if (savedInstanceState != null) {
+            String pendingPath = savedInstanceState.getString(STATE_PENDING_DIAGNOSTICS_EXPORT);
+            if (pendingPath != null && !pendingPath.isEmpty()) {
+                File restoredExport = new File(pendingPath);
+                if (restoredExport.isFile() && restoredExport.length() > 0L) {
+                    pendingDiagnosticsExport = restoredExport;
+                }
+            }
+        }
+
         com.discord.socialsdk.DiscordSocialSdkInit.setEngineActivity(this);
 
         if (savedInstanceState == null) {
@@ -161,6 +181,7 @@ public class MainActivity extends Activity {
     }
 
     private void showMainScreen() {
+        Diagnostics.startSession(this);
         database = new TitleDatabase(this);
 
         setContentView(R.layout.activity_main);
@@ -174,6 +195,9 @@ public class MainActivity extends Activity {
         setupHistorySuggestions();
 
         connectButton = findViewById(R.id.connectButton);
+        discoveryButton = findViewById(R.id.discoveryButton);
+        discoveryProgress = findViewById(R.id.discoveryProgress);
+        discoveryStatus = findViewById(R.id.discoveryStatus);
         statusText = findViewById(R.id.statusText);
         gameText = findViewById(R.id.gameText);
         gameTimerText = findViewById(R.id.gameTimerText);
@@ -214,7 +238,11 @@ public class MainActivity extends Activity {
             );
         }
 
-        connectButton.setOnClickListener(v -> connectToXbox());
+        connectButton.setOnClickListener(v -> {
+            Diagnostics.log("connect_button_clicked");
+            connectToXbox();
+        });
+        discoveryButton.setOnClickListener(v -> startNovaDiscovery());
         autoConnectSaved();
 
     }
@@ -281,6 +309,11 @@ public class MainActivity extends Activity {
                 );
                 startActivity(intent);
             });
+        }
+
+        View diagnosticsExportRow = findViewById(R.id.diagnosticsExportRow);
+        if (diagnosticsExportRow != null) {
+            diagnosticsExportRow.setOnClickListener(v -> exportDiagnostics());
         }
 
         if (autoMonitorSwitch != null) {
@@ -468,7 +501,80 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void startNovaDiscovery() {
+        if (discoveryRunning) {
+            discoveryCancelled.set(true);
+            discoveryButton.setEnabled(false);
+            discoveryStatus.setText(R.string.discovery_cancelling);
+            return;
+        }
+
+        if (XboxMonitorService.isRunning()) {
+            statusText.setText(R.string.already_monitoring);
+            return;
+        }
+
+        String ip = ipField.getText().toString().trim();
+        String user = userField.getText().toString().trim();
+        String pass = passField.getText().toString();
+
+        if (ip.isEmpty() || user.isEmpty() || pass.isEmpty()) {
+            statusText.setText(R.string.discovery_fill_fields);
+            return;
+        }
+
+        discoveryRunning = true;
+        discoveryCancelled.set(false);
+        discoveryButton.setText(R.string.discovery_cancel);
+        connectButton.setEnabled(false);
+        discoveryProgress.setMax(65535);
+        discoveryProgress.setProgress(0);
+        discoveryProgress.setVisibility(View.VISIBLE);
+        discoveryStatus.setVisibility(View.VISIBLE);
+        discoveryStatus.setText(R.string.discovery_starting);
+        statusText.setText(R.string.discovery_starting);
+
+        discoveryExecutor.execute(() -> {
+            NovaDiscovery.Result result = NovaDiscovery.discover(
+                    ip, user, pass, discoveryCancelled,
+                    (checked, total, openPorts) -> runOnUiThread(() -> {
+                        if (discoveryRunning && !discoveryCancelled.get()) {
+                            discoveryProgress.setProgress(checked);
+                            discoveryStatus.setText(getString(
+                                    R.string.discovery_scanning_progress,
+                                    checked, total
+                            ));
+                        }
+                    })
+            );
+
+            runOnUiThread(() -> {
+                discoveryRunning = false;
+                discoveryButton.setEnabled(true);
+                discoveryButton.setText(R.string.discovery_button);
+                connectButton.setEnabled(true);
+                discoveryProgress.setVisibility(View.GONE);
+
+                if (result.cancelled) {
+                    discoveryStatus.setText(R.string.discovery_cancelled);
+                    statusText.setText(R.string.discovery_cancelled);
+                } else if (result.found) {
+                    portField.setText(String.valueOf(result.port));
+                    discoveryStatus.setText(getString(
+                            R.string.discovery_found, result.port
+                    ));
+                    statusText.setText(R.string.discovery_found_connecting);
+                    connectToXbox();
+                } else {
+                    discoveryStatus.setText(R.string.discovery_not_found);
+                    statusText.setText(R.string.discovery_not_found);
+                }
+            });
+        });
+    }
+
     private void connectToXbox() {
+        Diagnostics.log("connect_to_xbox_entered");
         if (XboxMonitorService.isRunning()) {
             statusText.setText(getString(R.string.already_monitoring));
             return;
@@ -486,11 +592,14 @@ public class MainActivity extends Activity {
         }
 
         connectButton.setEnabled(false);
+        Diagnostics.log("connect_validation_passed");
         statusText.setText(getString(R.string.connecting_xbox));
 
         executor.execute(() -> {
+            Diagnostics.log("nova_auth_started");
             NovaClient client = new NovaClient(ip, port, user, pass);
             boolean success = client.authenticate();
+            Diagnostics.log("nova_auth_finished success=" + success);
 
             runOnUiThread(() -> {
                 connectButton.setEnabled(true);
@@ -658,6 +767,109 @@ public class MainActivity extends Activity {
         });
     }
 
+
+    private void exportDiagnostics() {
+        try {
+            pendingDiagnosticsExport = Diagnostics.createExportArchive(this);
+
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("application/zip");
+            intent.putExtra(
+                    Intent.EXTRA_TITLE,
+                    "DiscBox-Diagnostics-" + System.currentTimeMillis() + ".zip"
+            );
+
+            startActivityForResult(intent, REQUEST_EXPORT_DIAGNOSTICS);
+        } catch (Exception e) {
+            android.util.Log.e("DiscBox", "Falha ao preparar exportação.", e);
+            Toast.makeText(
+                    this,
+                    R.string.diagnostics_export_failed,
+                    Toast.LENGTH_LONG
+            ).show();
+            deletePendingDiagnosticsExport();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode != REQUEST_EXPORT_DIAGNOSTICS) return;
+
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) {
+            deletePendingDiagnosticsExport();
+            return;
+        }
+
+        if (pendingDiagnosticsExport == null) {
+            Toast.makeText(
+                    this,
+                    R.string.diagnostics_export_failed,
+                    Toast.LENGTH_LONG
+            ).show();
+            return;
+        }
+
+        try (
+                InputStream input = new java.io.FileInputStream(pendingDiagnosticsExport);
+                java.io.OutputStream output =
+                        getContentResolver().openOutputStream(data.getData())
+        ) {
+            if (output == null) {
+                throw new java.io.IOException("Não foi possível abrir o destino.");
+            }
+
+            byte[] buffer = new byte[8192];
+            int count;
+
+            while ((count = input.read(buffer)) != -1) {
+                output.write(buffer, 0, count);
+            }
+
+            output.flush();
+
+            Toast.makeText(
+                    this,
+                    R.string.diagnostics_export_saved,
+                    Toast.LENGTH_LONG
+            ).show();
+
+        } catch (Exception e) {
+            android.util.Log.e("DiscBox", "Falha ao salvar diagnóstico.", e);
+            Toast.makeText(
+                    this,
+                    R.string.diagnostics_export_failed,
+                    Toast.LENGTH_LONG
+            ).show();
+        } finally {
+            deletePendingDiagnosticsExport();
+        }
+    }
+
+    private void deletePendingDiagnosticsExport() {
+        if (pendingDiagnosticsExport != null) {
+            if (pendingDiagnosticsExport.exists()) {
+                pendingDiagnosticsExport.delete();
+            }
+            pendingDiagnosticsExport = null;
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        if (pendingDiagnosticsExport != null
+                && pendingDiagnosticsExport.isFile()
+                && pendingDiagnosticsExport.length() > 0L) {
+            outState.putString(
+                    STATE_PENDING_DIAGNOSTICS_EXPORT,
+                    pendingDiagnosticsExport.getAbsolutePath()
+            );
+        }
+        super.onSaveInstanceState(outState);
+    }
+
     @Override
     protected void onDestroy() {
         connected = false;
@@ -666,6 +878,8 @@ public class MainActivity extends Activity {
         handler.removeCallbacks(gameStateLoop);
         executor.shutdownNow();
         coverExecutor.shutdownNow();
+        discoveryCancelled.set(true);
+        discoveryExecutor.shutdownNow();
         super.onDestroy();
     }
 }
