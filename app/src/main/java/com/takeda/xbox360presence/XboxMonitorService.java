@@ -26,11 +26,17 @@ public class XboxMonitorService extends Service {
     private static final String TAG = "DiscBox";
     private static final String CHANNEL_ID = "discbox_monitor";
     private static final int NOTIFICATION_ID = 360;
+    private static final long PRESENCE_REFRESH_INTERVAL_MS = 5L * 60L * 1000L;
 
     private static volatile boolean serviceActive = false;
+    private static volatile boolean serviceStopping = false;
 
     public static boolean isRunning() {
         return serviceActive;
+    }
+
+    public static boolean isStopping() {
+        return serviceStopping;
     }
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -42,6 +48,7 @@ public class XboxMonitorService extends Service {
     private NovaClient nova;
     private TitleDatabase database;
     private volatile String lastGame = "";
+    private volatile long lastPresenceUpdateAt = 0L;
 
     private final Runnable callbackLoop = new Runnable() {
         @Override
@@ -67,6 +74,7 @@ public class XboxMonitorService extends Service {
 
             Diagnostics.log("callback_drain_finished");
             drainingCallbacks = false;
+            serviceStopping = false;
             handler.removeCallbacks(callbackLoop);
 
             stopForeground(true);
@@ -235,6 +243,7 @@ public class XboxMonitorService extends Service {
                                     getSharedPreferences(
                                             "discbox_game_state", MODE_PRIVATE)
                                             .edit().clear().apply();
+                                    lastPresenceUpdateAt = 0L;
 
                                     updateNotification(
                                             getString(R.string.service_connected));
@@ -269,6 +278,7 @@ public class XboxMonitorService extends Service {
                                                 presenceGamertag, presenceGamerscore,
                                                 presenceMotherboard, presenceDashboard);
                                         Diagnostics.log("presence_update_call_returned");
+                                        lastPresenceUpdateAt = System.currentTimeMillis();
                                         Log.i(TAG, "Jogo detectado: " + game);
 
                                         boolean gameNotifications =
@@ -282,6 +292,43 @@ public class XboxMonitorService extends Service {
                                         }
                                     } catch (Exception e) {
                                         Log.e(TAG, "Erro ao atualizar Discord", e);
+                                    }
+                                });
+                            } else if (game != null && game.equals(lastGame)
+                                    && System.currentTimeMillis() - lastPresenceUpdateAt
+                                    >= PRESENCE_REFRESH_INTERVAL_MS) {
+
+                                lastPresenceUpdateAt = System.currentTimeMillis();
+
+                                android.content.SharedPreferences state =
+                                        getSharedPreferences("discbox_game_state", MODE_PRIVATE);
+
+                                final long refreshStartedAt =
+                                        state.getLong("startedAt", 0L);
+                                final String refreshTitleId =
+                                        state.getString("titleId", titleId);
+
+                                handler.post(() -> {
+                                    if (!running || !game.equals(lastGame)
+                                            || refreshStartedAt <= 0L) return;
+
+                                    try {
+                                        Diagnostics.log(
+                                                "presence_refresh_requested titleId="
+                                                        + refreshTitleId);
+
+                                        DiscordBridge.startPresenceWithMetadata(
+                                                game, refreshTitleId, refreshStartedAt,
+                                                presenceGamertag, presenceGamerscore,
+                                                presenceMotherboard, presenceDashboard);
+
+                                        Diagnostics.log("presence_refresh_call_returned");
+                                        Log.i(TAG, "Rich Presence renovada: " + game);
+                                    } catch (Exception e) {
+                                        Diagnostics.log(
+                                                "presence_refresh_exception "
+                                                        + e.getClass().getSimpleName());
+                                        Log.e(TAG, "Erro ao renovar Rich Presence", e);
                                     }
                                 });
                             }
@@ -395,6 +442,7 @@ public class XboxMonitorService extends Service {
         // Interrompe imediatamente o monitoramento do Xbox.
         running = false;
         serviceActive = false;
+        serviceStopping = true;
         drainingCallbacks = true;
 
         try {
@@ -448,6 +496,7 @@ public class XboxMonitorService extends Service {
         running = false;
         serviceActive = false;
         drainingCallbacks = false;
+        serviceStopping = false;
 
         handler.removeCallbacks(callbackLoop);
         handler.removeCallbacks(finalizeStopRunnable);

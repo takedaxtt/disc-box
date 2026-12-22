@@ -71,7 +71,7 @@ public class MainActivity extends Activity {
     private final ExecutorService coverExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService discoveryExecutor = Executors.newSingleThreadExecutor();
     private final AtomicBoolean discoveryCancelled = new AtomicBoolean(false);
-    private Button connectButton, discoveryButton;
+    private Button connectButton, discoveryButton, stopButton;
     private ProgressBar discoveryProgress;
     private TextView discoveryStatus;
     private boolean discoveryRunning = false;
@@ -96,7 +96,43 @@ public class MainActivity extends Activity {
     private final Runnable gameStateLoop = new Runnable() {
         @Override
         public void run() {
-            if (!XboxMonitorService.isRunning()) return;
+            if (!XboxMonitorService.isRunning()) {
+                boolean stopping = XboxMonitorService.isStopping();
+
+                if (connectionBadge != null)
+                    connectionBadge.setText(getString(R.string.disconnected));
+                if (gameLiveLabel != null)
+                    gameLiveLabel.setText(getString(R.string.waiting_status));
+                if (discordPreviewGame != null)
+                    discordPreviewGame.setText(getString(R.string.waiting_game));
+                if (gameText != null)
+                    gameText.setText(getString(R.string.waiting_game));
+                if (gameTimerText != null)
+                    gameTimerText.setText("00:00:00");
+
+                lastCoverTitleId = "";
+                if (gameCover != null)
+                    gameCover.setVisibility(View.GONE);
+                if (discordPreviewCover != null)
+                    discordPreviewCover.setImageDrawable(null);
+
+                if (stopButton != null)
+                    stopButton.setEnabled(false);
+                if (connectButton != null) {
+                    connectButton.setText(getString(R.string.connect_xbox));
+                    connectButton.setEnabled(!stopping);
+                }
+                if (statusText != null) {
+                    statusText.setText(getString(
+                            stopping ? R.string.stopping_monitoring : R.string.disconnected
+                    ));
+                }
+
+                if (stopping) handler.postDelayed(this, 250);
+                return;
+            }
+
+            if (stopButton != null) stopButton.setEnabled(true);
 
             android.content.SharedPreferences prefs =
                     getSharedPreferences("discbox_game_state", MODE_PRIVATE);
@@ -196,6 +232,7 @@ public class MainActivity extends Activity {
 
         connectButton = findViewById(R.id.connectButton);
         discoveryButton = findViewById(R.id.discoveryButton);
+        stopButton = findViewById(R.id.stopMonitoringButton);
         discoveryProgress = findViewById(R.id.discoveryProgress);
         discoveryStatus = findViewById(R.id.discoveryStatus);
         statusText = findViewById(R.id.statusText);
@@ -212,19 +249,25 @@ public class MainActivity extends Activity {
         databaseInfo.setText(getString(R.string.database_info, database.size()));
 
         boolean monitoring = XboxMonitorService.isRunning();
+        boolean stopping = XboxMonitorService.isStopping();
         connectionBadge.setText(monitoring ? getString(R.string.monitoring) : getString(R.string.disconnected));
         gameLiveLabel.setText(getString(R.string.waiting_status));
+        stopButton.setEnabled(monitoring);
+        connectButton.setEnabled(!stopping);
 
 
         setupNavigation();
         setupLanguageSelector();
         setupSettingsControls();
 
-        if (!XboxMonitorService.isRunning()) {
+        if (!XboxMonitorService.isRunning() && !XboxMonitorService.isStopping()) {
             handler.post(callbackLoop);
         } else {
-            statusText.setText(getString(R.string.background_monitoring));
-            connectButton.setText(getString(R.string.monitoring_button));
+            statusText.setText(getString(
+                    stopping ? R.string.stopping_monitoring : R.string.background_monitoring
+            ));
+            if (monitoring)
+                connectButton.setText(getString(R.string.monitoring_button));
             handler.removeCallbacks(gameStateLoop);
             handler.post(gameStateLoop);
         }
@@ -243,8 +286,25 @@ public class MainActivity extends Activity {
             connectToXbox();
         });
         discoveryButton.setOnClickListener(v -> startNovaDiscovery());
+        stopButton.setOnClickListener(v -> requestStopMonitoring());
         autoConnectSaved();
 
+    }
+
+    private void requestStopMonitoring() {
+        if (!XboxMonitorService.isRunning() || XboxMonitorService.isStopping()) return;
+
+        Diagnostics.log("stop_button_clicked");
+        stopButton.setEnabled(false);
+        connectButton.setEnabled(false);
+        statusText.setText(R.string.stopping_monitoring);
+
+        Intent stopIntent = new Intent(this, XboxMonitorService.class);
+        stopIntent.setAction(XboxMonitorService.ACTION_STOP);
+        startService(stopIntent);
+
+        handler.removeCallbacks(gameStateLoop);
+        handler.post(gameStateLoop);
     }
 
     private void setupLanguageSelector() {
@@ -502,6 +562,11 @@ public class MainActivity extends Activity {
     }
 
     private void startNovaDiscovery() {
+        if (XboxMonitorService.isStopping()) {
+            statusText.setText(R.string.stopping_monitoring);
+            return;
+        }
+
         if (discoveryRunning) {
             discoveryCancelled.set(true);
             discoveryButton.setEnabled(false);
@@ -575,6 +640,10 @@ public class MainActivity extends Activity {
 
     private void connectToXbox() {
         Diagnostics.log("connect_to_xbox_entered");
+        if (XboxMonitorService.isStopping()) {
+            statusText.setText(R.string.stopping_monitoring);
+            return;
+        }
         if (XboxMonitorService.isRunning()) {
             statusText.setText(getString(R.string.already_monitoring));
             return;

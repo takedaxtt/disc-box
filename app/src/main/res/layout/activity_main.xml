@@ -723,6 +723,19 @@
                         android:stateListAnimator="@null"/>
 
                     <Button
+                        android:id="@+id/stopMonitoringButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="9dp"
+                        android:text="@string/stop_monitoring_button"
+                        android:textAllCaps="false"
+                        android:background="@drawable/bg_input"
+                        android:backgroundTint="@null"
+                        android:textColor="#FF6B6B"
+                        android:textSize="14sp"
+                        android:stateListAnimator="@null"/>
+
+                    <Button
                         android:id="@+id/discoveryButton"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"

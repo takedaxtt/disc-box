@@ -58,6 +58,8 @@
     <string name="configure_console">Configure o acesso ao seu console</string>
     <string name="new_connection">CONEXÃO NOVA</string>
     <string name="connect_xbox">Conectar ao Xbox</string>
+    <string name="stop_monitoring_button">Parar monitoramento</string>
+    <string name="stopping_monitoring">Encerrando monitoramento...</string>
     <string name="settings">Configurações</string>
     <string name="settings_subtitle">Ajuste o comportamento do Disc Box</string>
     <string name="share_activity">Compartilhe sua atividade do Xbox 360 no Discord.</string>
