@@ -54,6 +54,9 @@ Não. Uma instalação nova começa zerada: sem jogos, sem estatísticas, sem pe
 **O monitoramento ou o FTP pararam de responder. O que faço?**
 Reinicie o Xbox 360 e tente de novo. Na maioria dos casos, isso resolve.
 
+> [!WARNING]
+> O DISC BOX está em desenvolvimento ativo e pode conter bugs. Se encontrar algum, abra uma issue contando o que aconteceu.
+
 ## Em desenvolvimento
 
 - Leitor de conquistas dentro do app (os dados dos perfis já foram decodificados e validados; a leitura no app está a caminho).
