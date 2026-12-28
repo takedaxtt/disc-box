@@ -1,0 +1,49 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Corpo tridimensional -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="72dp"
+                android:centerX="34%"
+                android:centerY="27%"
+                android:startColor="#E8FFFFFF"
+                android:centerColor="#39D45D"
+                android:endColor="#06420B"/>
+            <stroke
+                android:width="1.5dp"
+                android:color="#A6A5FFB5"/>
+        </shape>
+    </item>
+
+    <!-- Aro interno -->
+    <item
+        android:left="3dp"
+        android:top="3dp"
+        android:right="3dp"
+        android:bottom="3dp">
+        <shape android:shape="oval">
+            <stroke
+                android:width="1dp"
+                android:color="#45FFFFFF"/>
+        </shape>
+    </item>
+
+    <!-- Reflexo especular -->
+    <item
+        android:gravity="top|left"
+        android:width="36dp"
+        android:height="20dp"
+        android:left="15dp"
+        android:top="10dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="24dp"
+                android:startColor="#75FFFFFF"
+                android:endColor="#00FFFFFF"/>
+        </shape>
+    </item>
+
+</layer-list>

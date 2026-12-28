@@ -1,25 +1,8 @@
-# Gradle e Android
+*.iml
 .gradle/
-build/
-app/build/
-app/.cxx/
-app/.externalNativeBuild/
 local.properties
-
-# Backups
-backups/
-*-backup*
-*-restored.*
-
-# Discord SDK privado
-app/libs/discord_partner_sdk.aar
-
-# Arquivos gerados
-*.apk
-*.jks
-*.keystore
-.idea/
-.DS_Store
-
-# Local development backups
-*.bak-language
+/build/
+/app/build/
+captures/
+.externalNativeBuild/
+.cxx/

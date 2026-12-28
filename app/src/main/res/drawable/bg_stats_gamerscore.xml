@@ -1,0 +1,46 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Base de vidro escuro -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="linear"
+                android:angle="0"
+                android:startColor="#263C2C"
+                android:centerColor="#17231B"
+                android:endColor="#0D120F"/>
+            <corners android:radius="26dp"/>
+            <stroke
+                android:width="1dp"
+                android:color="#8057D477"/>
+        </shape>
+    </item>
+
+    <!-- Reflexo superior -->
+    <item
+        android:left="1dp"
+        android:top="1dp"
+        android:right="1dp"
+        android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="linear"
+                android:angle="270"
+                android:startColor="#20FFFFFF"
+                android:centerColor="#08FFFFFF"
+                android:endColor="#00FFFFFF"/>
+            <corners android:radius="25dp"/>
+        </shape>
+    </item>
+
+    <!-- Brilho verde decorativo -->
+    <item
+        android:gravity="right|top"
+        android:width="116dp"
+        android:height="116dp">
+        <shape android:shape="oval">
+            <solid android:color="#1022C55E"/>
+        </shape>
+    </item>
+
+</layer-list>

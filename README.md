@@ -1,150 +1,68 @@
 # DISC BOX
 
-**Xbox 360 Discord Rich Presence for Android.**
+**by Takedaxtt**
 
-Disc Box connects to an Xbox 360 over a local network, detects the currently running game and automatically displays it as Discord Rich Presence, including game artwork.
+Conecte seu Xbox 360 ao Discord pelo celular e mostre, automaticamente, o jogo que você está jogando — com o cabeçalho oficial **“Jogando no Xbox”**, o símbolo do Xbox, a capa real do jogo, sua gamertag, seu Gamerscore e o modelo da placa do console.
 
-## Screenshots
+> [!IMPORTANT]
+> **Login oficial, sem token privado.** O DISC BOX usa o login **OAuth oficial do Discord**. Ele **nunca** pede, usa ou armazena o token privado da sua conta do Discord. Se algum aplicativo pedir esse token, não informe: ele dá acesso total à sua conta.
 
-### Main Interface
-![DISC BOX Home](disc-box-home.webp)
+<p align="center">
+  <img src="docs/screenshots/onb_inicio.jpg" width="180" />
+  <img src="docs/screenshots/onb_comunidade.jpg" width="180" />
+  <img src="docs/screenshots/onb_stats.jpg" width="180" />
+  <img src="docs/screenshots/onb_discord.jpg" width="180" />
+  <img src="docs/screenshots/onb_arquivos.jpg" width="180" />
+  <img src="docs/screenshots/onb_config.jpg" width="180" />
+</p>
 
-### Discord Rich Presence
-![Discord Rich Presence](discord-presence.webp)
+## O que ele faz
 
----
+- **Presença automática no Discord** — ao iniciar o monitoramento, sua atividade mostra “Jogando no Xbox”, o nome e a capa do jogo, a placa do console, sua gamertag e seu Gamerscore, com o cronômetro contando desde o início real da sessão. Parar o monitoramento, fechar o app ou usar o botão de parar na notificação encerra a atividade na hora.
+- **Primeira abertura guiada** — na primeira vez, um tour em tela cheia apresenta as principais abas do app, arrastando para o lado. Dá para pular e ele não aparece de novo.
+- **Início que fala a verdade** — o card do console muda conforme o estado real: aceso e “Conectado ao Xbox 360” quando está monitorando; apagado e “Xbox 360 desligado” quando não está. Gamerscore com Ring of Light, sequência de dias com os pontinhos da semana, últimos jogos, gráfico da semana e seu resumo, em visual preto com neon verde.
+- **Capas Box-3D** — capas foto-reais em estilo estojo 3D em todo o app, leves e sem travar. Jogos sem contracapa mostram só a frente, no mesmo ângulo das demais.
+- **Estatísticas** — seu tempo e seus jogos organizados, sem entradas fantasmas.
+- **Arquivos** — gerenciador completo entre o celular e o Xbox via FTP: navegar, copiar, recortar, colar, renomear, excluir, criar pastas e transferir arquivos nos dois sentidos.
+- **Comunidade** — novidades e canais focados em Xbox 360, com aviso de itens novos.
+- **Intro de abertura** — o ícone do app surge em fade sobre o fundo preto, rápido e sem enrolação, direto para a tela inicial.
 
-## Features
+## Como funciona
 
-- Automatic Xbox 360 game detection over the local network.
-- Automatic Discord Rich Presence updates.
-- Game identification using Title IDs.
-- Game artwork matching.
-- Local database containing thousands of game titles.
-- Modern Android interface with connection and activity monitoring.
-- No Xbox session token or Xbox account authentication required.
+1. Instale o app no Android.
+2. Faça login com o **OAuth oficial do Discord** — a tela de autorização é do próprio Discord. A sessão fica salva, então você não precisa fazer login toda vez.
+3. Conecte o app ao seu Xbox 360 desbloqueado e inicie o monitoramento.
+4. Abra um jogo no console: sua atividade no Discord atualiza sozinha, com capa e cronômetro.
 
-## How It Works
+## Requisitos
 
-Disc Box communicates with the Xbox 360 over the local network using the NOVA service included with Aurora.
+- Android
+- Xbox 360 desbloqueado (exploit), acessível pela rede local
+- Conta do Discord
 
-The detected game is identified through its Title ID and matched against the local game database. The app then updates Discord activity through the Discord Social SDK.
+## Perguntas frequentes
 
-## Xbox 360 NOVA Setup
+**Preciso conectar minha conta do Discord para aparecer “Jogando no Xbox”?**
+Sim. É a autorização OAuth oficial que permite o app publicar a atividade no seu perfil. Sem conectar, o app monitora o console, mas nada aparece no Discord. Depois de conectar uma vez, a sessão é restaurada automaticamente ao abrir o app.
 
-**Important:** DISC BOX currently requires an Xbox 360 running the Aurora dashboard with the NOVA module available and loaded.
+**Fechei o app e a atividade continuou no Discord. E agora?**
+Fechar o app normalmente, parar o monitoramento ou usar o botão de parar na notificação limpa a atividade na hora. Só há um caso sem limpeza imediata: **forçar a parada** do app (ou desinstalá-lo) com a atividade ativa — aí ela expira sozinha em cerca de 20 minutos, prazo definido pelo Discord.
 
-NOVA is integrated into Aurora 0.7b and newer versions. It is not the same as the FTP server.
+**Instalei o app e veio com dados de outra pessoa?**
+Não. Uma instalação nova começa zerada: sem jogos, sem estatísticas, sem perfil. Seu perfil e seu Gamerscore vêm do **seu** console quando você monitora. Backup dos dados é só manual, quando você quiser — nada é restaurado automaticamente.
 
-### 1. Check Aurora and NOVA
+**O monitoramento ou o FTP pararam de responder. O que faço?**
+Reinicie o Xbox 360 e tente de novo. Na maioria dos casos, isso resolve.
 
-1. Start the Xbox 360 using the Aurora dashboard.
-2. Press `Start` to open Settings.
-3. Navigate to `Modules` and select `NOVA`.
-4. Press `Load` to load the module.
-5. When successfully loaded, the option should change to `Unload`.
-6. Enable `Always Load On Boot` if available, so NOVA loads automatically when Aurora starts.
+## Em desenvolvimento
 
-If the option remains `Load`, NOVA may not have loaded correctly. Check the Aurora version and NOVA module installation.
+- Leitor de conquistas dentro do app (os dados dos perfis já foram decodificados e validados; a leitura no app está a caminho).
 
-### 2. NOVA Web Server Settings
+## Segurança e privacidade
 
-Make sure the NOVA Web Server is enabled.
+- Autenticação **somente** pelo OAuth oficial do Discord — nenhum token privado de conta é solicitado ou utilizado.
+- O DISC BOX é um projeto independente, feito por fã. Não é afiliado à Microsoft nem ao Discord. Xbox é marca da Microsoft; Discord é marca do Discord Inc.
 
-Check the actual port, username and password configured on the console.
+## Licença
 
-Common default values are:
-
-| Setting | Default |
-|---|---|
-| NOVA HTTP port | `9999` |
-| Username | `xboxhttp` |
-| Password | `xboxhttp` |
-
-These are defaults, not guaranteed values. Your console may use different settings.
-
-**Do not confuse NOVA with FTP.** FTP is a separate service used for file transfers and is not a replacement for the NOVA API.
-
-### 3. Find Your Xbox IP Address
-
-1. Open Aurora.
-2. Press the `Back` button.
-3. Find the console's local network IP address.
-4. Make sure the Android device and Xbox 360 are connected to the same local network.
-
-Example: `192.168.1.50`
-
-Your actual IP address will be different.
-
-### 4. Connect DISC BOX
-
-Open DISC BOX and enter the connection information:
-
-- **IP Address:** Your Xbox 360 local IP.
-- **Port:** The configured NOVA HTTP port.
-- **Username:** Your NOVA username.
-- **Password:** Your NOVA password.
-
-Save the settings and test the connection.
-
-### 5. Troubleshooting
-
-**NOVA shows `N/A` or remains on `Load`:**
-- Check whether the console is actually running Aurora.
-- Verify that Aurora is version 0.7b or newer.
-- Check whether the NOVA module is available and loads successfully.
-- Do not assume that an `N/A` field is editable.
-- Do not manually enter a port into a field that does not allow editing.
-
-**DISC BOX cannot connect:**
-- Verify the Xbox IP address.
-- Confirm the NOVA Web Server is enabled.
-- Check the configured port, username and password.
-- Make sure both devices are on the same local network.
-- Confirm that the NOVA service is responding before troubleshooting the app.
-
-**Other dashboards:**
-
-Dashboards without the Aurora NOVA service are not currently supported by the standard DISC BOX connection method.
-
-## Requirements
-
-- Android 8.0 (API 26) or newer.
-- Xbox 360 running Aurora with NOVA.
-- Xbox 360 and Android device connected to the same local network.
-- Discord account and Discord application.
-- Authorized Discord Social SDK for Android (private dependency).
-
-## Technology
-
-- Java and C++
-- Android SDK and Android NDK
-- CMake
-- Discord Social SDK
-- NOVA
-- JSON game database
-
-## Building
-
-The Discord Social SDK for Android is a private dependency and is not included in this repository.
-
-To configure the project:
-
-1. Obtain the Discord Social SDK through an authorized distribution channel.
-2. Place `discord_partner_sdk.aar` inside `app/libs/`.
-3. Configure the SDK's native Prefab/CMake package as required by its distribution.
-4. Build the debug APK using a compatible Android build environment:
-
-```bash
-gradle --no-daemon :app:assembleDebug
-```
-
-The SDK must be obtained separately. This repository does not redistribute it.
-
-## Project Status
-
-Disc Box is under active development. Xbox connectivity, automatic game detection and Discord Rich Presence are implemented. The Android interface and game artwork system are being refined and tested.
-
-## License
-
-No license has been specified. All rights reserved by the project author unless otherwise stated.
+A definir pelo autor.

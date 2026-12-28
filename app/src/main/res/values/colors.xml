@@ -12,4 +12,5 @@
     <color name="cover_background">#101612</color>
     <color name="timer_background">#19251D</color>
     <color name="neon_border">#3365F59A</color>
+    <color name="discord_blue">#5865F2</color>
 </resources>
