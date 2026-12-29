@@ -8,12 +8,10 @@ Conecte seu Xbox 360 ao Discord pelo celular e mostre, automaticamente, o jogo q
 > **Login oficial, sem token privado.** O DISC BOX usa o login **OAuth oficial do Discord**. Ele **nunca** pede, usa ou armazena o token privado da sua conta do Discord. Se algum aplicativo pedir esse token, não informe: ele dá acesso total à sua conta.
 
 <p align="center">
-  <img src="docs/screenshots/onb_inicio.jpg" width="180" />
-  <img src="docs/screenshots/onb_comunidade.jpg" width="180" />
-  <img src="docs/screenshots/onb_stats.jpg" width="180" />
-  <img src="docs/screenshots/onb_discord.jpg" width="180" />
-  <img src="docs/screenshots/onb_arquivos.jpg" width="180" />
-  <img src="docs/screenshots/onb_config.jpg" width="180" />
+  <img src="IMG_20261228_094959.jpg" width="180" />
+  <img src="IMG_20261228_095022.jpg" width="180" />
+  <img src="IMG_20261228_095039.jpg" width="180" />
+  <img src="IMG_20261228_210028.jpg" width="180" />
 </p>
 
 ## O que ele faz
