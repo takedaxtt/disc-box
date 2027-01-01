@@ -8,6 +8,13 @@ Connect your Xbox 360 to Discord from your phone and automatically show the game
 > **Official login, no private token.** DISC BOX uses Discord's **official OAuth login**. It **never** asks for, uses or stores your private Discord account token. If any app asks for that token, do not share it: it grants full access to your account.
 
 <p align="center">
+  <a href="https://github.com/takedaxtt/disc-box/releases/latest">
+    <img src="https://img.shields.io/badge/Download%20latest%20APK-v2.0-107C10?style=for-the-badge&logo=android&logoColor=white" alt="Download latest APK" />
+  </a>
+</p>
+
+
+<p align="center">
   <img src="IMG_20261228_094959.jpg" width="180" />
   <img src="IMG_20261228_095022.jpg" width="180" />
   <img src="IMG_20261228_095039.jpg" width="180" />

@@ -14,6 +14,12 @@ Conecte seu Xbox 360 ao Discord pelo celular e mostre, automaticamente, o jogo q
   <img src="IMG_20261228_210028.jpg" width="180" />
 </p>
 
+<p align="center">
+  <a href="https://github.com/takedaxtt/disc-box/releases/latest">
+    <img src="https://img.shields.io/badge/Baixar%20APK%20mais%20recente-v2.0-107C10?style=for-the-badge&logo=android&logoColor=white" alt="Baixar APK mais recente" />
+  </a>
+</p>
+
 ## O que ele faz
 
 - **Presença automática no Discord** — ao iniciar o monitoramento, sua atividade mostra “Jogando no Xbox”, o nome e a capa do jogo, a placa do console, sua gamertag e seu Gamerscore, com o cronômetro contando desde o início real da sessão. Parar o monitoramento, fechar o app ou usar o botão de parar na notificação encerra a atividade na hora.
